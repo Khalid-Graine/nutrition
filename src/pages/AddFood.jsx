@@ -37,6 +37,7 @@ export default function AddFood() {
       sessionStorage.setItem('lastResults', JSON.stringify(foods));
     } catch (err) {
       setError(err.message || 'Search failed. Check your internet.');
+      setResults(null); // don't leave the old list showing
     } finally {
       setLoading(false);
     }
