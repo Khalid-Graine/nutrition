@@ -4,14 +4,18 @@ const BASE = 'https://api.nal.usda.gov/fdc/v1';
 const KEY = import.meta.env?.VITE_USDA_API_KEY || 'DEMO_KEY';
 const DATA_TYPES = ['Foundation', 'SR Legacy', 'Survey (FNDDS)', 'Branded'];
 
-async function get(path, params = {}) {
-  const url = new URL(BASE + path);
-  url.searchParams.set('api_key', KEY);
-  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
-  const res = await fetch(url);
+async function call(path, body) {
+  const url = `${BASE}${path}?api_key=${encodeURIComponent(KEY.trim())}`;
+  const res = await fetch(url, body
+    ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+    : undefined);
+  if (res.ok) return res.json();
   if (res.status === 429) throw new Error('Too many searches right now. Add your own free USDA key (see README).');
-  if (!res.ok) throw new Error(`USDA error ${res.status}`);
-  return res.json();
+  if (res.status === 403) throw new Error('USDA key is not working. Check VITE_USDA_API_KEY in .env, then restart.');
+  // Show USDA's own reason, so problems are easy to find.
+  let why = '';
+  try { const j = await res.json(); why = j.message || j.error?.message || JSON.stringify(j); } catch { /* not JSON */ }
+  throw new Error(`USDA error ${res.status}${why ? `: ${why}` : ''}`);
 }
 
 function niceName(s = '') {
@@ -45,11 +49,8 @@ export function toFood(raw) {
 }
 
 export async function searchFoods(query) {
-  const data = await get('/foods/search', {
-    query,
-    pageSize: 30,
-    dataType: DATA_TYPES.join(','),
-  });
+  // POST with JSON: USDA reads the list of data types correctly this way.
+  const data = await call('/foods/search', { query, pageSize: 30, dataType: DATA_TYPES });
   // Plain foods (USDA lab data) first, store brands after:
   // "egg" should show real eggs before a candy egg.
   const foods = (data.foods || []).map(toFood);
@@ -58,5 +59,5 @@ export async function searchFoods(query) {
 
 // Full details: more nutrients (like amino acids) and real portion sizes.
 export async function getFood(fdcId) {
-  return toFood(await get(`/food/${fdcId}`));
+  return toFood(await call(`/food/${fdcId}`));
 }
