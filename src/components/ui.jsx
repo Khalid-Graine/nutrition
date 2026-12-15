@@ -101,7 +101,7 @@ const TABS = [
 export function BottomNav() {
   const { pathname } = useLocation();
   return (
-    <nav className="fixed bottom-0 inset-x-0 bg-card rounded-t-3xl pb-[env(safe-area-inset-bottom)] z-20">
+    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-xl bg-card rounded-t-3xl pb-[env(safe-area-inset-bottom)] z-20">
       <div className="max-w-xl mx-auto flex items-center justify-around h-20">
         {TABS.map((t) =>
           t.big ? (

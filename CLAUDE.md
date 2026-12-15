@@ -39,8 +39,10 @@ Pages: Diary, Add Food (search), Food Details, My Foods, Trends, Settings.
   - `nutrients.js`: every nutrient + USDA nutrient numbers + default targets + math. Tests: `npm test`.
   - `usda.js`: search + food details from USDA. `data.jsx`: Firestore reads/writes + login.
   - Build works (`npm run build`), tests pass, pages checked with sample data.
+  - App stays phone-width (max-w-xl, centered) on laptops.
 
 ## Doing now
+- Firebase project is **diet** (`diet-d1cf5`); it also holds the tasks app (`my-tasks`). Web app `nutrition` added there.
 - Khalid's setup (one time, see README):
   1. Firebase: add a new **web app** in the same project, copy keys to `.env` / Netlify.
   2. Firebase: turn on **Google** sign-in, add the Netlify address to Authorized domains.

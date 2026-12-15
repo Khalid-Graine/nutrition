@@ -187,7 +187,7 @@ function Screen({ title, onClose, children, footer }) {
       </header>
       <div className="px-2 pt-4">{children}</div>
       {footer && (
-        <div className="fixed bottom-0 inset-x-0 bg-card rounded-t-3xl px-6 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-xl bg-card rounded-t-3xl px-6 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           <div className="max-w-xl mx-auto">{footer}</div>
         </div>
       )}

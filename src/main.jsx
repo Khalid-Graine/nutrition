@@ -17,7 +17,7 @@ function App() {
   if (!user) return <SignIn />;
   const showNav = pathname === '/' || pathname === '/settings';
   return (
-    <>
+    <div className="max-w-xl mx-auto min-h-screen">
       <Routes>
         <Route path="/" element={<Diary />} />
         <Route path="/add" element={<AddFood />} />
@@ -27,7 +27,7 @@ function App() {
         <Route path="*" element={<Diary />} />
       </Routes>
       {showNav && <BottomNav />}
-    </>
+    </div>
   );
 }
 
