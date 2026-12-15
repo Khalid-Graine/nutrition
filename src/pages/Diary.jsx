@@ -80,19 +80,19 @@ function SummaryCards({ totals, targets }) {
                 { value: split.fat * Math.min(1, kcal / targets.kcal), color: '#c07ed6' },
                 { value: split.protein * Math.min(1, kcal / targets.kcal), color: '#5ed38c' },
               ]}>
-                <span className="text-2xl font-semibold">{Math.round(kcal)}</span><span>kcal</span>
+                <span className="text-xl font-semibold">{Math.round(kcal)}</span><span>kcal</span>
               </Ring>
               <span className="font-semibold">Eaten</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <Ring size={110} parts={[{ value: 1, color: '#ffd6e8' }]}>
-                <span className="text-2xl font-semibold">{Math.round(targets.kcal)}</span><span>kcal</span>
+                <span className="text-xl font-semibold">{Math.round(targets.kcal)}</span><span>kcal</span>
               </Ring>
               <span className="font-semibold">Target</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <Ring size={110} parts={[{ value: Math.abs(remaining) / targets.kcal, color: remaining < 0 ? '#d90f0f' : '#ff8a5c' }]}>
-                <span className="text-2xl font-semibold">{Math.abs(Math.round(remaining))}</span><span>kcal</span>
+                <span className="text-xl font-semibold">{Math.abs(Math.round(remaining))}</span><span>kcal</span>
               </Ring>
               <span className="font-semibold">{remaining < 0 ? 'Over' : 'Left'}</span>
             </div>

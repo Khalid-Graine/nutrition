@@ -16,14 +16,14 @@ async function get(path, params = {}) {
 
 function niceName(s = '') {
   // USDA often shouts in CAPS: "PROTEIN POWDER" -> "Protein Powder"
-  return s === s.toUpperCase() ? s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : s;
+  return /[A-Z]/.test(s) && s === s.toUpperCase() ? s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : s;
 }
 
 // Turn one USDA food (search result or details) into our simple shape.
 export function toFood(raw) {
   const portions = [];
   if (raw.servingSize && /^(g|grm|ml|mlt)$/i.test(raw.servingSizeUnit || '')) {
-    portions.push({ label: raw.householdServingFullText || 'serving', grams: raw.servingSize });
+    portions.push({ label: niceName(raw.householdServingFullText || 'serving'), grams: raw.servingSize });
   }
   for (const p of raw.foodPortions || []) {
     if (!p.gramWeight) continue;
@@ -31,7 +31,7 @@ export function toFood(raw) {
     const label = (p.portionDescription && p.portionDescription !== 'Quantity not specified')
       ? p.portionDescription
       : [p.amount ?? p.value ?? 1, unit, p.modifier].filter(Boolean).join(' ');
-    portions.push({ label, grams: p.gramWeight });
+    portions.push({ label: niceName(label), grams: p.gramWeight });
   }
   return {
     fdcId: raw.fdcId,
@@ -50,7 +50,10 @@ export async function searchFoods(query) {
     pageSize: 30,
     dataType: DATA_TYPES.join(','),
   });
-  return (data.foods || []).map(toFood);
+  // Plain foods (USDA lab data) first, store brands after:
+  // "egg" should show real eggs before a candy egg.
+  const foods = (data.foods || []).map(toFood);
+  return [...foods.filter((f) => f.source !== 'Branded'), ...foods.filter((f) => f.source === 'Branded')];
 }
 
 // Full details: more nutrients (like amino acids) and real portion sizes.
